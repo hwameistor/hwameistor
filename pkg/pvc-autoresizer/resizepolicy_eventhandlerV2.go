@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	hwameistorv1alpha1 "github.com/hwameistor/hwameistor/pkg/apis/hwameistor/v1alpha1"
+	"github.com/hwameistor/hwameistor/pkg/utils"
 	log "github.com/sirupsen/logrus"
 
 	// corev1 "k8s.io/api/core/v1"
@@ -133,7 +134,10 @@ func addFunc(obj interface{}) {
 }
 
 func deleteFunc(obj interface{}) {
-	rp := obj.(*hwameistorv1alpha1.ResizePolicy)
+	rp, ok := utils.DeletedObject[*hwameistorv1alpha1.ResizePolicy](obj)
+	if !ok {
+		return
+	}
 	log.Infof("resizepolicy %v deleted", rp.Name)
 	if pvcSelectorChain.have(rp) {
 		pvcSelectorChain.delete(rp)

@@ -19,6 +19,7 @@ import (
 
 	apisv1alpha1 "github.com/hwameistor/hwameistor/pkg/apis/hwameistor/v1alpha1"
 	"github.com/hwameistor/hwameistor/pkg/local-storage/utils"
+	utils2 "github.com/hwameistor/hwameistor/pkg/utils"
 )
 
 const (
@@ -694,7 +695,10 @@ func (r *resources) handleNodeUpdate(_, newObj interface{}) {
 }
 
 func (r *resources) handleNodeDelete(obj interface{}) {
-	node := obj.(*apisv1alpha1.LocalStorageNode)
+	node, ok := utils2.DeletedObject[*apisv1alpha1.LocalStorageNode](obj)
+	if !ok {
+		return
+	}
 	r.delTotalStorage(node)
 	r.delAllocatedStorageByLSN(node)
 }
@@ -821,7 +825,10 @@ func (r *resources) handleStorageClassUpdate(oldObj, newObj interface{}) {
 }
 
 func (r *resources) handleStorageClassDelete(obj interface{}) {
-	sc := obj.(*storagev1.StorageClass)
+	sc, ok := utils2.DeletedObject[*storagev1.StorageClass](obj)
+	if !ok {
+		return
+	}
 
 	if sc.Provisioner == apisv1alpha1.CSIDriverName {
 		delete(r.scsMap, sc.Name)

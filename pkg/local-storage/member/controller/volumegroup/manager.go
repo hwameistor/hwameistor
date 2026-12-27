@@ -20,6 +20,7 @@ import (
 	apisv1alpha1 "github.com/hwameistor/hwameistor/pkg/apis/hwameistor/v1alpha1"
 	"github.com/hwameistor/hwameistor/pkg/local-storage/common"
 	"github.com/hwameistor/hwameistor/pkg/local-storage/utils"
+	utils2 "github.com/hwameistor/hwameistor/pkg/utils"
 )
 
 const (
@@ -206,7 +207,10 @@ func (m *manager) handleLocalVolumeEventAdd(obj interface{}) {
 }
 
 func (m *manager) handleLocalVolumeEventDelete(obj interface{}) {
-	instance := obj.(*apisv1alpha1.LocalVolume)
+	instance, ok := utils2.DeletedObject[*apisv1alpha1.LocalVolume](obj)
+	if !ok {
+		return
+	}
 
 	if err := m.deleteLocalVolume(instance.Name); err != nil {
 		m.localVolumeQueue.Add(instance.Name)
@@ -235,7 +239,10 @@ func (m *manager) handlePVCEventUpdate(_, obj interface{}) {
 }
 
 func (m *manager) handlePVCEventDelete(obj interface{}) {
-	instance := obj.(*corev1.PersistentVolumeClaim)
+	instance, ok := utils2.DeletedObject[*corev1.PersistentVolumeClaim](obj)
+	if !ok {
+		return
+	}
 	if !m.isHwameiStorPVC(instance) {
 		return
 	}
@@ -255,7 +262,10 @@ func (m *manager) handlePodEventAdd(obj interface{}) {
 }
 
 func (m *manager) handlePodEventDelete(obj interface{}) {
-	instance := obj.(*corev1.Pod)
+	instance, ok := utils2.DeletedObject[*corev1.Pod](obj)
+	if !ok {
+		return
+	}
 	if !m.isHwameiStorPod(instance) {
 		return
 	}
