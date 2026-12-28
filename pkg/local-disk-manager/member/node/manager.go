@@ -585,7 +585,10 @@ func (m *nodeManager) handleLocalDiskUpdate(_, obj interface{}) {
 }
 
 func (m *nodeManager) handleLocalDiskDelete(obj interface{}) {
-	localDisk := obj.(*apisv1alpha1.LocalDisk)
+	localDisk, ok := utils2.DeletedObject[*apisv1alpha1.LocalDisk](obj)
+	if !ok {
+		return
+	}
 	if localDisk.Spec.NodeName != m.nodeName || localDisk.Spec.Owner != apisv1alpha1.LocalDiskManager {
 		return
 	}
@@ -611,7 +614,10 @@ func (m *nodeManager) handleLocalDiskClaimUpdate(_, obj interface{}) {
 }
 
 func (m *nodeManager) handleLocalDiskClaimDelete(obj interface{}) {
-	localDiskClaim := obj.(*apisv1alpha1.LocalDiskClaim)
+	localDiskClaim, ok := utils2.DeletedObject[*apisv1alpha1.LocalDiskClaim](obj)
+	if !ok {
+		return
+	}
 	if localDiskClaim.Spec.NodeName != m.nodeName || localDiskClaim.Spec.Owner != apisv1alpha1.LocalDiskManager ||
 		localDiskClaim.Status.Status != apisv1alpha1.LocalDiskClaimStatusBound {
 		return
@@ -620,7 +626,10 @@ func (m *nodeManager) handleLocalDiskClaimDelete(obj interface{}) {
 }
 
 func (m *nodeManager) handleLocalDiskNodeDelete(obj interface{}) {
-	tobeDeletedNode := obj.(*apisv1alpha1.LocalDiskNode)
+	tobeDeletedNode, ok := utils2.DeletedObject[*apisv1alpha1.LocalDiskNode](obj)
+	if !ok {
+		return
+	}
 	if tobeDeletedNode.GetName() != m.nodeName {
 		return
 	}
