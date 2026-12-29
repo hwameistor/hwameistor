@@ -45,7 +45,7 @@ func init() {
 	storageClassAdd.Flags().StringVar(&poolClass, "poolClass", "HDD", "poolClass:HDD,SSD,NVMe")
 	storageClassAdd.Flags().StringVar(&poolType, "poolType", "REGULAR", "poolType")
 	storageClassAdd.Flags().StringVar(&volumeKind, "volumeKind", "LVM", "volumeKind")
-	storageClassAdd.Flags().StringVar(&volumeKind, "diskType", "HDD", "diskType")
+	storageClassAdd.Flags().StringVar(&diskType, "diskType", "HDD", "diskType")
 	storageClassAdd.Flags().StringVar(&iops, "iops", "", "provision-iops-on-creation")
 	storageClassAdd.Flags().StringVar(&throughput, "throughput", "", "provision-throughput-on-creation")
 }
